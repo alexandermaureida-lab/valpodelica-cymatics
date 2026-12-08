@@ -31,7 +31,7 @@ jobs:
         shell: bash
         run: |
           if [ "$RUNNER_OS" == "macOS" ]; then
-            cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"
+            cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=10.13
           else
             cmake -B build -DCMAKE_BUILD_TYPE=Release
           fi
@@ -39,12 +39,39 @@ jobs:
       - name: Compilar
         run: cmake --build build --config Release --parallel 4
 
+      # ---- macOS: firma ad-hoc, validación AU y empaquetado que conserva permisos
+      - name: Firmar (ad-hoc) y validar AU
+        if: runner.os == 'macOS'
+        run: |
+          cd build/Cymatics_artefacts/Release
+          for b in "VST3/Valpodelica Cymatics.vst3" "AU/Valpodelica Cymatics.component" "Standalone/Valpodelica Cymatics.app"; do
+            xattr -cr "$b"
+            codesign --force --deep --sign - "$b"
+            codesign --verify --deep --strict --verbose=2 "$b"
+          done
+          mkdir -p ~/Library/Audio/Plug-Ins/Components
+          cp -R "AU/Valpodelica Cymatics.component" ~/Library/Audio/Plug-Ins/Components/
+          killall -9 AudioComponentRegistrar || true
+          sleep 3
+          auval -v aumu Cymt Vlpd
+
+      - name: Empaquetar
+        shell: bash
+        run: |
+          mkdir -p dist
+          R=build/Cymatics_artefacts/Release
+          if [ "$RUNNER_OS" == "macOS" ]; then
+            ditto -c -k --keepParent "$R/VST3/Valpodelica Cymatics.vst3"       "dist/Valpodelica Cymatics VST3 (mac).zip"
+            ditto -c -k --keepParent "$R/AU/Valpodelica Cymatics.component"    "dist/Valpodelica Cymatics AU (mac).zip"
+            ditto -c -k --keepParent "$R/Standalone/Valpodelica Cymatics.app"  "dist/Valpodelica Cymatics Standalone (mac).zip"
+          elif [ "$RUNNER_OS" == "Linux" ]; then
+            tar -czf "dist/Valpodelica Cymatics (linux).tar.gz" -C "$R" VST3 Standalone
+          else
+            cp -R "$R/VST3" "$R/Standalone" dist/
+          fi
+
       - name: Subir plugins
         uses: actions/upload-artifact@v4
         with:
           name: Cymatics-${{ matrix.name }}
-          path: |
-            build/Cymatics_artefacts/Release/VST3
-            build/Cymatics_artefacts/Release/AU
-            build/Cymatics_artefacts/Release/Standalone
-          if-no-files-found: ignore
+          path: dist
