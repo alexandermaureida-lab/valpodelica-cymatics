@@ -1,0 +1,50 @@
+name: build
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            name: windows
+          - os: macos-latest
+            name: macos
+          - os: ubuntu-22.04
+            name: linux
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Dependencias Linux
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libasound2-dev libx11-dev libxrandr-dev libxinerama-dev \
+            libxcursor-dev libxext-dev libfreetype-dev libfontconfig1-dev mesa-common-dev libgl1-mesa-dev
+
+      - name: Configurar
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" == "macOS" ]; then
+            cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"
+          else
+            cmake -B build -DCMAKE_BUILD_TYPE=Release
+          fi
+
+      - name: Compilar
+        run: cmake --build build --config Release --parallel 4
+
+      - name: Subir plugins
+        uses: actions/upload-artifact@v4
+        with:
+          name: Cymatics-${{ matrix.name }}
+          path: |
+            build/Cymatics_artefacts/Release/VST3
+            build/Cymatics_artefacts/Release/AU
+            build/Cymatics_artefacts/Release/Standalone
+          if-no-files-found: ignore
