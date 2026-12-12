@@ -27,7 +27,7 @@ if(APPLE)
 endif()
 
 juce_add_plugin(Cymatics
-    COMPANY_NAME "Valpodelica"
+    COMPANY_NAME "Valpodelica Music"
     PRODUCT_NAME "Valpodelica Cymatics"
     PLUGIN_MANUFACTURER_CODE Vlpd
     PLUGIN_CODE Cymt

@@ -47,6 +47,19 @@ plato cimático reactivo (ver abajo), osciloscopio, barra de ayuda contextual,
 
 Doble clic en cualquier perilla la devuelve a su valor por defecto.
 
+## Presets de fábrica
+
+| Estilo | Presets |
+|---|---|
+| NEBULA | Mother Nebula · Stardust · Slow Orbit |
+| SWIRL | Acid Spiral · Snake Filter · Valpo Madness (arp SCALE RUN Hijaz) |
+| ETHER | Crystal Bells · Liquid Glass (arp UP/DOWN Lidio) · Aurora Australis |
+| DRONE | Cosmic Tanpura · Meskaline Nights (arp SCALE RUN Bhairav) · Sacred Hum |
+| DUB | Sacred Aura · Submarine Dub (arp UP) · Harbor Fog |
+| COSMIC | Alien Trip · Lost Probe · Telemetry (arp RANDOM Penta menor) |
+| TIDE | Ensemble Tide · Neon Strings · Phase Wave |
+| VORTEX | Solar Wind · Andean Vortex · Forest Breath |
+
 ## Plato cimático
 
 El panel visual simula un plato de Chladni: arena que vibra y se junta en las líneas nodales.
@@ -100,6 +113,6 @@ Tests/RenderTest.cpp     arnés: renderiza los presets a WAV y captura la UI
 ## Ideas de uso
 
 - **El barrido clásico**: estilo SWIRL, SWIRL al 80 %, RES al 70 %, ECHO al 50 %. Mantén un acorde y deja que gire.
-- **Runs orientales**: preset *Espiral Valpo* o *Raga del Puerto*, toca una sola nota grave; cambia la ESCALA en vivo.
+- **Runs orientales**: preset *Valpo Madness* o *Meskaline Nights*, toca una sola nota grave; cambia la ESCALA en vivo.
 - **Colchón para un tema entero**: NEBULA o TIDE con HOLD activo, BLOOM alto y SHIMMER al gusto.
 - Automatiza **SWIRL** y **TONE** en el DAW: son las dos perillas con más "viaje".
